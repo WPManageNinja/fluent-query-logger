@@ -12,7 +12,7 @@ Open work and decisions: [ROADMAP.md](ROADMAP.md). `AGENTS.md` is a symlink to t
 
 ## Build and test
 
-- `npm install`, then `npm run production` (or `npm run watch`). Source is in `resources/admin/`.
+- `npm install`, then `npm run build` (or `npm run dev`, which builds after each change). Vite builds `resources/admin/` to `assets/app.js` and `assets/app.css`.
 - `assets/` is ignored by git, so a fresh clone has no admin screen until you build.
 - `tests/smoke.sh ~/sites/fqllab 3.20.4 4.2.0` checks the logging against real Query Monitor versions, about 10 seconds each. Run it after each change in `Logger.php`, and when a new QM version is out. It leaves the last version installed.
 
@@ -32,6 +32,14 @@ The WordPress.org copy is in SVN and is updated by hand.
 - `app/Installer.php`: the one table `{prefix}fql_logs`, its upgrade and its removal (`uninstall.php`). Raise `DB_VERSION` when the table changes.
 - `app/Rest.php`: routes under `fluent-query-logger/v2/logs`, all behind `Admin::userCanManage()`.
 - `app/Settings.php`: the option `_fql_settings`. `app/Admin.php`: the menu, and the data for the Vue app.
+- `resources/admin/`: the Vue 3 and Element Plus app. Register each Element Plus component, and its CSS, in `app.js`.
+
+## Admin design
+
+The screen follows the shared design of the Fluent plugins. FluentSMTP is the model: its Email Logs screen is almost the same as ours, and `_docs/REDESIGN-PLAN.md` in that repo explains the design.
+
+- Colours come from the `--fql-*` names in `resources/admin/styles/theme.css`. Never write a colour in a component, or it is wrong in one of the two themes.
+- `fluent_theme_mode` and `fluent_theme_dark` are shared with the other plugins, so one switch changes all of them. Do not rename them.
 
 ## Rules that are easy to break
 

@@ -1,0 +1,411 @@
+/* ---- The page in wp-admin ---- */
+body.tools_page_fluent-query-logger {
+    background-color: var(--fql-body-bg);
+
+    #wpcontent {
+        padding-left: 0;
+    }
+
+    /* The notices of other plugins do not belong in the app. FluentSMTP and FluentCart hide them too. */
+    #wpbody-content > :is(.notice, .updated, .error, .update-nag) {
+        display: none;
+    }
+
+    #wpfooter {
+        color: var(--fql-text-light);
+
+        a {
+            color: var(--fql-link);
+        }
+    }
+}
+
+.fql_app {
+    color: var(--fql-text);
+    font-size: 14px;
+
+    &, *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    h1, h2, h3 {
+        margin: 0;
+        padding: 0;
+        color: var(--fql-heading);
+        font-weight: 600;
+    }
+
+    h2 {
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    p {
+        margin: 4px 0 0;
+        color: var(--fql-text-mid);
+        font-size: 13px;
+        line-height: 1.5;
+        text-wrap: pretty;
+    }
+
+    p a {
+        color: var(--fql-link);
+    }
+}
+
+/* ---- The bar at the top ---- */
+.fql_bar {
+    position: sticky;
+    top: 32px;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 56px;
+    padding: 0 30px;
+    border-bottom: 1px solid var(--fql-border);
+    background: var(--fql-surface);
+
+    a {
+        color: var(--fql-text-mid);
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    a:focus {
+        box-shadow: none;
+        outline: none;
+    }
+
+    a:focus-visible {
+        outline: 2px solid var(--fql-accent);
+        outline-offset: -1px;
+    }
+
+    .fql_brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--fql-heading);
+        font-size: 16px;
+        font-weight: 600;
+    }
+}
+
+.fql_nav {
+    display: flex;
+    gap: 4px;
+
+    a {
+        padding: 8px 12px;
+        border-radius: 8px;
+        line-height: 20px;
+        transition: background-color .15s ease, color .15s ease;
+
+        &:hover {
+            background: var(--fql-surface-sunk);
+            color: var(--fql-text);
+        }
+
+        &.router-link-active {
+            background: var(--fql-accent-wash);
+            color: var(--fql-text);
+        }
+    }
+}
+
+.fql_icon_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fql-text-mid);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--fql-surface-sunk);
+        color: var(--fql-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--fql-accent);
+        outline-offset: -1px;
+    }
+}
+
+.fql_theme_icon {
+    margin-right: 8px;
+}
+
+.fql_current {
+    color: var(--fql-text);
+    font-weight: 500;
+}
+
+/* ---- Page, card, notice ---- */
+.fql_page {
+    max-width: 1410px;
+    margin: 0 auto;
+    padding: 28px 30px;
+}
+
+.fql_narrow {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.fql_page_head {
+    margin-bottom: 20px;
+
+    h1 {
+        font-size: 20px;
+        line-height: 28px;
+    }
+}
+
+.fql_card {
+    overflow: hidden;
+    border: 1px solid var(--fql-card-line);
+    border-radius: 8px;
+    background: var(--fql-surface);
+    box-shadow: var(--fql-shadow-card);
+}
+
+.fql_card_row,
+.fql_card_section,
+.fql_card_foot,
+.fql_toolbar,
+.fql_pager {
+    padding: 16px 24px;
+}
+
+.fql_card_row,
+.fql_card_foot,
+.fql_toolbar,
+.fql_pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+}
+
+.fql_card_section,
+.fql_card_foot,
+.fql_pager {
+    border-top: 1px solid var(--fql-border);
+}
+
+.fql_card_foot {
+    justify-content: flex-start;
+}
+
+.fql_choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    margin: 12px 0;
+
+    .el-checkbox {
+        min-width: 0;
+        margin-right: 0;
+    }
+
+    .el-checkbox__label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.fql_app .fql_hint {
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: var(--fql-surface-sunk);
+}
+
+.fql_notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border: 1px solid var(--fql-warning-line);
+    border-radius: 8px;
+    background: var(--fql-warning-wash);
+
+    p {
+        margin: 0;
+        color: var(--fql-text);
+    }
+}
+
+.fql_tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+
+    &.is_danger {
+        background: var(--fql-danger-bg);
+        color: var(--fql-danger-fg);
+    }
+
+    &.is_warning {
+        background: var(--fql-warning-bg);
+        color: var(--fql-warning-fg);
+    }
+}
+
+/* ---- The log ---- */
+.fql_toolbar {
+    border-bottom: 1px solid var(--fql-border);
+}
+
+.fql_toolbar_tools {
+    display: flex;
+    gap: 8px;
+
+    .el-select {
+        width: 220px;
+    }
+
+    .fql_refresh {
+        width: 40px;
+        padding: 0;
+    }
+}
+
+.fql_table {
+    --el-table-header-text-color: var(--fql-text-mid);
+    --el-table-header-bg-color: var(--fql-surface);
+    --el-table-expanded-cell-bg-color: var(--fql-surface-sunk);
+
+    .el-table__expanded-cell {
+        padding: 20px 24px;
+    }
+
+    .el-table__cell {
+        vertical-align: top;
+    }
+
+    th.el-table__cell {
+        font-weight: 600;
+        vertical-align: middle;
+    }
+
+    .el-table__inner-wrapper::before {
+        display: none;
+    }
+}
+
+/* Three lines in the row. The full query, with its own line breaks, is in the details. */
+.fql_sql {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--fql-text);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.fql_caller {
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.fql_detail {
+    h3 {
+        margin-bottom: 6px;
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    pre {
+        max-height: 320px;
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        overflow: auto;
+        border: 1px solid var(--fql-border);
+        border-radius: 6px;
+        background: var(--fql-surface);
+        color: var(--fql-text);
+        font-family: Consolas, Monaco, monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 6px 16px;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    dt {
+        color: var(--fql-text-light);
+        font-weight: 400;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 782px) {
+    /* The bar of wp-admin is not fixed here. */
+    .fql_bar {
+        top: 0;
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .fql_brand span {
+        display: none;
+    }
+
+    .fql_page {
+        padding: 20px 12px;
+    }
+
+    .fql_card_row,
+    .fql_card_section,
+    .fql_card_foot,
+    .fql_toolbar,
+    .fql_pager {
+        padding: 14px 16px;
+    }
+
+    .fql_card_row {
+        flex-wrap: nowrap;
+    }
+
+    .fql_pager .el-pagination {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .fql_pager .el-pagination__sizes {
+        display: none;
+    }
+}

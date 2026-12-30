@@ -26,35 +26,38 @@ final class Admin
         }
 
         $title = __('Fluent Query Logs', 'fluent-query-logger');
+        $hook = add_submenu_page('tools.php', $title, $title, 'manage_options', self::SLUG, [self::class, 'render'], 99);
 
-        add_submenu_page('tools.php', $title, $title, 'manage_options', self::SLUG, [self::class, 'render'], 99);
+        add_action('load-' . $hook, function () {
+            add_action('admin_enqueue_scripts', [self::class, 'enqueueAssets']);
+            add_action('admin_head', [self::class, 'printThemeClass']);
+        });
     }
 
     public static function render()
     {
-        Installer::maybeInstall();
-        self::enqueueAssets();
-
-        $slug = self::SLUG;
-        $baseUrl = self::url();
-        $logo = plugins_url('assets/images/logo.svg', FLUENT_QUERY_LOGGER_FILE);
-        $menuItems = [
-            [
-                'key'       => 'logs',
-                'label'     => __('DB Query Logs', 'fluent-query-logger'),
-                'permalink' => $baseUrl
-            ],
-            [
-                'key'       => 'settings',
-                'label'     => __('Settings', 'fluent-query-logger'),
-                'permalink' => $baseUrl . 'settings'
-            ]
-        ];
-
-        include __DIR__ . '/Views/admin/menu.php';
+        echo '<div id="' . esc_attr(self::SLUG) . '-app"></div>';
     }
 
-    private static function enqueueAssets()
+    /**
+     * Sets the theme before the first paint, or a dark screen would flash white.
+     * The other Fluent plugins use the same key and class. See ThemeSwitch.vue.
+     */
+    public static function printThemeClass()
+    {
+        ?>
+        <script>
+            (function () {
+                var stored = localStorage.getItem('fluent_theme_mode') || localStorage.getItem('fcart_admin_theme') || 'system';
+                if (stored === 'dark' || stored === 'system:dark' || (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('fluent_theme_dark');
+                }
+            })();
+        </script>
+        <?php
+    }
+
+    public static function enqueueAssets()
     {
         global $wpdb;
 
@@ -63,16 +66,10 @@ final class Admin
         $handle = self::SLUG . '_global_admin';
         $table = Installer::table();
 
-        wp_enqueue_script(
-            $handle,
-            plugins_url('assets/admin/js/app.js', FLUENT_QUERY_LOGGER_FILE),
-            ['jquery'],
-            FLUENT_QUERY_LOGGER_VERSION,
-            true
-        );
+        wp_enqueue_style($handle, plugins_url('assets/app.css', FLUENT_QUERY_LOGGER_FILE), [], FLUENT_QUERY_LOGGER_VERSION);
+        wp_enqueue_script($handle, plugins_url('assets/app.js', FLUENT_QUERY_LOGGER_FILE), [], FLUENT_QUERY_LOGGER_VERSION, true);
 
         wp_localize_script($handle, 'fluentFrameworkAdmin', [
-            'slug'         => self::SLUG,
             'rest'         => [
                 'url'   => rest_url(Rest::ROUTE_NAMESPACE),
                 'nonce' => wp_create_nonce('wp_rest')

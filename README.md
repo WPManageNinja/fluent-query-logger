@@ -11,8 +11,8 @@ It logs the requests of people who may see Query Monitor. Other visitors are not
 
 - Clone the repository in /path/to/wp/wp-content/plugins
 - run `npm install`
-- For Development: `npm run watch`
-- For Build the production version: `npm run production`
+- For Development: `npm run dev`
+- For Build the production version: `npm run build`
 - Test against one or more Query Monitor versions, on a disposable site: `tests/smoke.sh /path/to/site 3.20.4 4.2.0`
 
 ### Filters

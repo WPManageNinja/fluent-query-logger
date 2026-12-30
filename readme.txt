@@ -81,6 +81,7 @@ Administrators. On a multisite network only super admins, the same as in Query M
 * Changed: on multisite only super admins can see the logs, the same as in Query Monitor.
 * Changed: deleting the plugin also deletes its table and settings, on every site of a network.
 * Changed: only the newest 10,000 queries stay in the log. Use the `fql_max_logs` filter to change this.
+* New: the screen has the design of the other Fluent plugins, with a light and a dark theme.
 * Faster: the logs of a request are saved with one database query, and the plugin loads one small file on normal page views.
 * Requires PHP 7.4.
 

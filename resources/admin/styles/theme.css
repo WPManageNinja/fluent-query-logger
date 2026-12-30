@@ -1,0 +1,171 @@
+/*
+ * The light and the dark theme, with the same names in both. A style uses a name for its purpose
+ * (var(--fql-surface)), never a colour, so it is correct in both themes.
+ *
+ * The values are copied from FluentSMTP, which copied them from FluentCart. The plugins must look the same, so copy
+ * them again when they change there.
+ *
+ * The scope is the body class of our screen: it includes the popups that Element Plus adds to <body>, and it wins over
+ * the --el-* values that FluentCart prints on every admin page.
+ */
+body.tools_page_fluent-query-logger {
+    --fql-body-bg: #F3F5FA;
+    --fql-surface: #FFFFFF;
+    --fql-surface-sunk: #F9FAFB;
+    --fql-surface-raised: #EAECF0;
+    --fql-border: #EAECF0;
+    --fql-field-border: #8A8D92;
+    --fql-heading: #11171D;
+    --fql-text: #2F3448;
+    --fql-text-mid: #565865;
+    --fql-text-light: #6D6F7B;
+    --fql-link: #253241;
+    --fql-accent: #253241;
+    --fql-accent-hover: #4A5A6E;
+    --fql-accent-contrast: #FFFFFF;
+    --fql-accent-wash: #F0F0F1;
+    --fql-card-line: transparent;
+    --fql-shadow-card: 0 1px 2px rgba(10, 13, 20, .03);
+    --fql-shadow-pop: 0 4px 12px rgba(16, 24, 40, .1);
+    --fql-danger-bg: #FCEBE6;
+    --fql-danger-fg: #B12A07;
+    --fql-warning-wash: #FFF9F3;
+    --fql-warning-bg: #FEF4E6;
+    --fql-warning-line: #FDE8CD;
+    --fql-warning-fg: #966000;
+    --fql-success-fg: #137A5F;
+
+    --el-color-primary: var(--fql-accent);
+    --el-color-primary-light-3: var(--fql-accent-hover);
+    --el-color-primary-light-5: #7C889A;
+    --el-color-primary-light-7: #AEB6C1;
+    --el-color-primary-light-8: #C7CCD4;
+    --el-color-primary-light-9: var(--fql-accent-wash);
+    --el-color-primary-dark-2: #1B2632;
+    --el-color-success: var(--fql-success-fg);
+    --el-color-warning: var(--fql-warning-fg);
+    --el-color-danger: var(--fql-danger-fg);
+    --el-color-error: var(--fql-danger-fg);
+    --el-color-info: var(--fql-text-mid);
+    --el-text-color-primary: var(--fql-text);
+    --el-text-color-regular: var(--fql-text-mid);
+    --el-text-color-secondary: var(--fql-text-light);
+    --el-text-color-placeholder: var(--fql-text-light);
+    --el-text-color-disabled: #C0C4CC;
+    --el-border-color: var(--fql-field-border);
+    --el-border: 1px solid var(--fql-field-border);
+    --el-border-color-light: var(--fql-border);
+    --el-border-color-lighter: var(--fql-border);
+    --el-border-color-extra-light: var(--fql-surface-sunk);
+    --el-border-color-hover: var(--fql-field-border);
+    --el-fill-color: var(--fql-surface-raised);
+    --el-fill-color-light: var(--fql-surface-sunk);
+    --el-fill-color-lighter: var(--fql-surface-sunk);
+    --el-fill-color-blank: var(--fql-surface);
+    --el-bg-color: var(--fql-surface);
+    --el-bg-color-page: var(--fql-body-bg);
+    --el-bg-color-overlay: var(--fql-surface);
+    --el-mask-color: rgba(255, 255, 255, .8);
+    --el-box-shadow-light: var(--fql-shadow-pop);
+    --el-button-text-color: var(--el-text-color-regular);
+    --el-border-radius-base: 6px;
+}
+
+/* FluentCart puts the class on <html> before the first paint, and moves it to <body> later. */
+.fluent_theme_dark body.tools_page_fluent-query-logger,
+body.tools_page_fluent-query-logger.fluent_theme_dark {
+    --fql-body-bg: #11171D;
+    --fql-surface: #1C2732;
+    --fql-surface-sunk: #151D26;
+    --fql-surface-raised: #253241;
+    --fql-border: #2C3C4E;
+    --fql-field-border: #66798C;
+    --fql-heading: #F5F6F7;
+    --fql-text: #F5F6F7;
+    --fql-text-mid: #C1C7D1;
+    --fql-text-light: #8E99AA;
+    --fql-link: #C1C7D1;
+    /* The accent is light here, because a dark button on a dark card is not visible. */
+    --fql-accent: #D9DADC;
+    --fql-accent-hover: #C0C2C4;
+    --fql-accent-contrast: #2F3448;
+    --fql-accent-wash: #253241;
+    --fql-card-line: #2C3C4E;
+    --fql-shadow-card: none;
+    --fql-shadow-pop: 0 4px 14px rgba(0, 0, 0, .45);
+    --fql-danger-bg: #F0443829;
+    --fql-danger-fg: #EB856B;
+    --fql-warning-wash: #F58E0714;
+    --fql-warning-bg: #F58E0729;
+    --fql-warning-line: #F58E0740;
+    --fql-warning-fg: #F9BB6A;
+    --fql-success-fg: #74C1AD;
+
+    --el-color-primary-light-5: #33445A;
+    --el-color-primary-light-7: var(--fql-surface-raised);
+    --el-color-primary-light-8: var(--fql-surface-raised);
+    --el-color-primary-dark-2: #E6E7E9;
+    --el-text-color-disabled: #5A5F66;
+    --el-mask-color: rgba(17, 23, 29, .8);
+    --el-disabled-bg-color: var(--fql-surface-raised);
+    --el-disabled-text-color: #758195;
+    --el-disabled-border-color: var(--fql-border);
+}
+
+/* Element Plus prints white on its solid colours. In the dark theme these colours are light, so the text must be dark. */
+body.tools_page_fluent-query-logger {
+    .el-button--primary,
+    .el-button--danger {
+        --el-button-text-color: var(--fql-accent-contrast);
+        --el-button-hover-text-color: var(--fql-accent-contrast);
+        --el-button-active-text-color: var(--fql-accent-contrast);
+    }
+
+    .el-button--danger {
+        --el-button-hover-bg-color: var(--fql-danger-fg);
+        --el-button-hover-border-color: var(--fql-danger-fg);
+    }
+
+    .el-radio-button {
+        --el-radio-button-checked-text-color: var(--fql-accent-contrast);
+    }
+
+    .el-checkbox {
+        --el-checkbox-checked-icon-color: var(--fql-accent-contrast);
+    }
+
+    .el-switch.is-checked .el-switch__action {
+        background-color: var(--fql-accent-contrast);
+    }
+}
+
+/* wp-admin styles every native field. Element Plus draws the field around it, so the native one must stay invisible. */
+body.tools_page_fluent-query-logger {
+    .el-select__input {
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        color: inherit;
+        outline: none;
+    }
+
+    .el-checkbox__original,
+    .el-radio-button__original-radio,
+    .el-switch__input {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .el-checkbox__original,
+    .el-switch__input {
+        width: 0;
+        height: 0;
+    }
+}

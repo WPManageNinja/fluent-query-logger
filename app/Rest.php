@@ -24,7 +24,6 @@ final class Rest
 
         self::route('/logs/settings', 'GET', 'getSettings');
 
-        // jQuery does not send an empty list, so "modules" is missing when nothing is ticked.
         self::route('/logs/settings', 'POST', 'saveSettings', [
             'active'  => ['type' => 'string', 'required' => true, 'enum' => ['yes', 'no']],
             'modules' => ['type' => 'array', 'default' => [], 'items' => ['type' => 'string']]

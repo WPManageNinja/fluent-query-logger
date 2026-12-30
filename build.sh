@@ -21,7 +21,7 @@ for file in $slug.php uninstall.php $(find app -name '*.php'); do
     php -l "$file" > /dev/null || fail "syntax error in $file"
 done
 
-npm run production
+npm run build
 
 rm -rf builds
 mkdir -p builds/$slug

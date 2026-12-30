@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T14:56:56+00:00\n"
+"POT-Creation-Date: 2026-12-30T15:06:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-query-logger\n"
@@ -43,31 +43,23 @@ msgstr ""
 msgid "Fluent Query Logs"
 msgstr ""
 
-#: app/Admin.php:44
-msgid "DB Query Logs"
-msgstr ""
-
-#: app/Admin.php:49
-msgid "Settings"
-msgstr ""
-
-#: app/Rest.php:93
+#: app/Rest.php:92
 msgid "The log could not be updated"
 msgstr ""
 
-#: app/Rest.php:114
+#: app/Rest.php:113
 msgid "Settings has been updated successfully"
 msgstr ""
 
-#: app/Rest.php:124
+#: app/Rest.php:123
 msgid "All Logs has been truncated"
 msgstr ""
 
-#: app/Rest.php:157
+#: app/Rest.php:156
 msgid "Query Monitor has been installed successfully"
 msgstr ""
 
-#: app/Rest.php:162
+#: app/Rest.php:161
 msgid "Sorry, We could not install Query Monitor. Please install manually"
 msgstr ""
 

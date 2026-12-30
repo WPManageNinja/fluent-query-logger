@@ -2,7 +2,6 @@
 
 ## Before the 1.1.0 release
 
-- Update the npm packages. On 2026-12-30, 9 production packages had security advisories. The fix needs a newer Element Plus, so check both screens after it.
 - Run the plugin on PHP 7.4, the declared minimum. Until now only the syntax was checked there; the real tests ran on 8.4.
 - Merge, publish to WordPress.org, then close issues #3 and #4 and PRs #2 and #6.
 
