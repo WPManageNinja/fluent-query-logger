@@ -2,7 +2,6 @@
 
 ## Before the 1.1.0 release
 
-- Run the plugin on PHP 7.4, the declared minimum. Until now only the syntax was checked there; the real tests ran on 8.4.
 - Merge, publish to WordPress.org, then close issues #3 and #4 and PRs #2 and #6.
 
 ## Open decisions
