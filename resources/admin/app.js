@@ -24,7 +24,7 @@ function convertToText(obj) {
         string.push(obj)
     }
 
-    return string.join('<br />')
+    return string.join(', ')
 }
 
 const app = createApp({});
@@ -63,8 +63,7 @@ app.mixin({
             this.$notify({
                 type: 'error',
                 title: 'Error',
-                message: errorMessage,
-                dangerouslyUseHTMLString: true
+                message: errorMessage
             });
         }
     }

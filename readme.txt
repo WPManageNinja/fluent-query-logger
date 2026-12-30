@@ -54,6 +54,12 @@ This plugin is built for WordPress site optimization. You can install it with th
 = Do I need Query Monitor Plugin? =
 Yes.
 
+= Can the logs hold private data? =
+Yes. The log keeps the full SQL of each query. If a selected plugin saves an API key or an email address, that value is in the log too. Select only the plugins you need, and delete the logs when you are done. Logs are also deleted when you deactivate the plugin.
+
+= Who can see the logs? =
+Administrators. On a multisite network only super admins, the same as in Query Monitor.
+
 
 
 == Screenshots ==
@@ -71,7 +77,9 @@ Yes.
 * Fixed: many deprecation notices on PHP 8.
 * New: the Repeats column shows how many times a query ran in its last request.
 * New: a notice explains when the db.php file of Query Monitor is missing.
-* Changed: submitted form data is no longer saved with a query. The update deletes the data that is already saved.
+* Changed: submitted form data is no longer saved with a query. The data that is already saved is deleted on the first admin page view after the update.
+* Changed: on multisite only super admins can see the logs, the same as in Query Monitor.
+* Changed: deleting the plugin also deletes its table and settings, on every site of a network.
 * Changed: only the newest 10,000 queries stay in the log. Use the `fql_max_logs` filter to change this.
 * Faster: the logs of a request are saved with one database query, and the plugin loads one small file on normal page views.
 * Requires PHP 7.4.

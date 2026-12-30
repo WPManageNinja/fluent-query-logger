@@ -17,7 +17,7 @@ for version in "$constant" "$readme" "$package"; do
 done
 grep -q "^= $header" readme.txt || fail "readme.txt has no changelog entry for $header"
 
-for file in $slug.php $(find app -name '*.php'); do
+for file in $slug.php uninstall.php $(find app -name '*.php'); do
     php -l "$file" > /dev/null || fail "syntax error in $file"
 done
 
@@ -25,7 +25,7 @@ npm run production
 
 rm -rf builds
 mkdir -p builds/$slug
-cp -R app assets language $slug.php index.php readme.txt builds/$slug/
+cp -R app assets language $slug.php index.php uninstall.php readme.txt builds/$slug/
 (cd builds && zip -rqX $slug.zip $slug -x '*.DS_Store')
 rm -rf builds/$slug
 

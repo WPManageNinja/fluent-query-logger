@@ -41,7 +41,7 @@ final class Rest
             'callback'            => [self::class, $callback],
             'args'                => $args,
             'permission_callback' => function () use ($capability) {
-                return current_user_can('manage_options') && current_user_can($capability);
+                return Admin::userCanManage() && current_user_can($capability);
             }
         ]);
     }
@@ -161,6 +161,6 @@ final class Rest
     {
         $message = __('Sorry, We could not install Query Monitor. Please install manually', 'fluent-query-logger');
 
-        return new \WP_Error('fql_install_failed', trim($message . '. ' . $error->get_error_message()), ['status' => 500]);
+        return new \WP_Error('fql_install_failed', trim($message . '. ' . wp_strip_all_tags($error->get_error_message())), ['status' => 500]);
     }
 }

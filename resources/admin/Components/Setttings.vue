@@ -16,6 +16,9 @@
                             <el-checkbox v-for="plugin in plugins" :label="plugin" :key="plugin" />
                         </el-checkbox-group>
                     </el-form-item>
+                    <el-form-item v-if="settings.active == 'yes'">
+                        <p>The log keeps the full SQL of each query. This can include private data, such as API keys and email addresses. Delete the logs when you no longer need them.</p>
+                    </el-form-item>
                     <el-form-item>
                         <el-button @click="saveSettings()" :disabled="saving" v-loading="saving" type="primary">Save Settings</el-button>
                     </el-form-item>

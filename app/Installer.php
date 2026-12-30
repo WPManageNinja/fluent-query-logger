@@ -15,7 +15,7 @@ final class Installer
     }
 
     /**
-     * Plugin updates do not run the activation hook, so every user of the table calls this first.
+     * Plugin updates do not run the activation hook, so admin pages and every user of the table call this first.
      * It costs nothing when the table is current, because WordPress already loaded the option.
      */
     public static function maybeInstall()
@@ -31,7 +31,7 @@ final class Installer
 
         $table = self::table();
 
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table) {
+        if (self::tableExists($table)) {
             $ready = self::upgradeFrom1($table);
         } else {
             $ready = $wpdb->query("CREATE TABLE IF NOT EXISTS `$table` (
@@ -100,11 +100,59 @@ final class Installer
         return $wpdb->query("ALTER TABLE `$table` " . implode(', ', $changes));
     }
 
+    private static function tableExists(string $table): bool
+    {
+        global $wpdb;
+
+        return $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table;
+    }
+
     public static function emptyTable()
     {
         global $wpdb;
 
         $table = self::table();
-        $wpdb->query("TRUNCATE TABLE `$table`");
+
+        if (self::tableExists($table)) {
+            $wpdb->query("TRUNCATE TABLE `$table`");
+        }
+    }
+
+    /**
+     * The logs can hold private data, so they do not stay on a site where the plugin is off.
+     */
+    public static function deactivate(bool $networkWide)
+    {
+        if ($networkWide) {
+            self::onEachSite([self::class, 'emptyTable'], ['network_id' => get_current_network_id()]);
+        } else {
+            self::emptyTable();
+        }
+    }
+
+    public static function uninstall()
+    {
+        self::onEachSite(function () {
+            global $wpdb;
+
+            $table = self::table();
+            $wpdb->query("DROP TABLE IF EXISTS `$table`");
+            delete_option(Settings::OPTION);
+            delete_option(self::VERSION_OPTION);
+        });
+    }
+
+    private static function onEachSite(callable $callback, array $query = [])
+    {
+        if (!is_multisite()) {
+            $callback();
+            return;
+        }
+
+        foreach (get_sites(['fields' => 'ids', 'number' => 0] + $query) as $siteId) {
+            switch_to_blog($siteId);
+            $callback();
+            restore_current_blog();
+        }
     }
 }

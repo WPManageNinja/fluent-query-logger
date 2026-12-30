@@ -11,8 +11,20 @@ final class Admin
         return apply_filters('fluent_query_logger_base_url', admin_url('tools.php?page=' . self::SLUG . '#/'));
     }
 
+    /**
+     * On multisite, Query Monitor shows queries only to super admins, so only they may see the logs.
+     */
+    public static function userCanManage(): bool
+    {
+        return current_user_can('manage_options') && (!is_multisite() || current_user_can('view_query_monitor'));
+    }
+
     public static function addMenu()
     {
+        if (!self::userCanManage()) {
+            return;
+        }
+
         $title = __('Fluent Query Logs', 'fluent-query-logger');
 
         add_submenu_page('tools.php', $title, $title, 'manage_options', self::SLUG, [self::class, 'render'], 99);

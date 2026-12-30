@@ -32,8 +32,15 @@ register_activation_hook(__FILE__, function () {
     \FluentQueryLogger\App\Installer::install();
 });
 
-register_deactivation_hook(__FILE__, function () {
-    \FluentQueryLogger\App\Installer::emptyTable();
+register_deactivation_hook(__FILE__, function ($networkWide) {
+    \FluentQueryLogger\App\Installer::deactivate((bool)$networkWide);
+});
+
+// Upgrades the table after a plugin update, which also deletes the form data that version 1.0 saved.
+add_action('admin_init', function () {
+    if (!wp_doing_ajax()) {
+        \FluentQueryLogger\App\Installer::maybeInstall();
+    }
 });
 
 add_action('admin_menu', function () {
@@ -53,6 +60,10 @@ add_action('shutdown', function () {
 }, 100);
 
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($actions) {
+    if (!\FluentQueryLogger\App\Admin::userCanManage()) {
+        return $actions;
+    }
+
     return array_merge([
         'settings' => '<a href="' . esc_url(\FluentQueryLogger\App\Admin::url()) . '">' . esc_html__('View DB Logs', 'fluent-query-logger') . '</a>'
     ], $actions);
