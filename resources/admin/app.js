@@ -1,4 +1,4 @@
-import {createApp} from 'vue'
+import {createApp, reactive} from 'vue'
 import {createRouter, createWebHashHistory} from 'vue-router';
 import {routes} from './routes';
 import Rest from './Bits/Rest.js';
@@ -30,7 +30,7 @@ function convertToText(obj) {
 const app = createApp({});
 app.use(ElLoading);
 
-app.config.globalProperties.appVars = window.fluentFrameworkAdmin;
+app.config.globalProperties.appVars = reactive(window.fluentFrameworkAdmin);
 
 app.component('global-notice', GlobalNotice);
 

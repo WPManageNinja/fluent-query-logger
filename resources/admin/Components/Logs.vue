@@ -7,12 +7,12 @@
             </div>
             <div class="log_filters">
                 <div class="log_filter">
-                    <el-switch @change="fetchLogs()" active-value="yes" inactive-value="no" v-model="show_ignores"/>
+                    <el-switch @change="fetchFirstPage()" active-value="yes" inactive-value="no" v-model="show_ignores"/>
                     Show Ignores
                 </div>
                 <div class="log_filter">
                     <label class="filter_title">Component</label>
-                    <el-select @change="fetchLogs()" size="small" clearable filterable v-model="filter.context">
+                    <el-select @change="fetchFirstPage()" size="small" clearable filterable v-model="context">
                         <el-option v-for="item in components" :key="item" :value="item" :label="item"></el-option>
                     </el-select>
                 </div>
@@ -31,32 +31,36 @@
                             <pre class="sql_pre">{{ props.row.trace }}</pre>
                             <hr />
                             <p>
-                                This query has been called <code>{{props.row.total_counter}}</code> times since <code>{{props.row.created_at}}</code>
+                                This query has been called <code>{{props.row.total_counter}}</code> times since <code>{{props.row.created_at}}</code>,
+                                and <code>{{props.row.counter}}</code> times in the last request
                             </p>
                             <p>Last Reference URL: <code>{{props.row.last_url}}</code></p>
                         </div>
                     </template>
                 </el-table-column>
-                <el-table-column sortable prop="updated_at" label="Date" width="190"/>
-                <el-table-column label="SQL">
+                <el-table-column sortable prop="updated_at" label="Date" width="165"/>
+                <el-table-column label="SQL" min-width="190">
                     <template #default="scope">
                         <pre class="sql_pre">{{ scope.row.sql }}</pre>
                     </template>
                 </el-table-column>
-                <el-table-column prop="caller" label="Caller" width="230">
+                <el-table-column prop="caller" label="Caller" width="150">
                     <template #default="scope">
-                        <span style="font-size:12px; line-height: 12px;">{{ scope.row.caller }}</span>
+                        <span style="font-size:12px; line-height: 12px; word-break: break-word;">{{ scope.row.caller }}</span>
                     </template>
                 </el-table-column>
-                <el-table-column sortable prop="ltime" label="Timing" width="120"/>
-                <el-table-column sortable prop="result" label="Result" width="90"/>
-                <el-table-column sortable prop="context" label="Component" width="120"/>
+                <el-table-column sortable prop="ltime" label="Timing" width="105"/>
+                <el-table-column sortable prop="counter" label="Repeats" width="110"/>
+                <el-table-column sortable prop="result" label="Result" width="95">
+                    <template #default="scope">{{ scope.row.result === null ? 'Error' : scope.row.result }}</template>
+                </el-table-column>
+                <el-table-column sortable prop="context" label="Component" width="130"/>
                 <el-table-column fixed="right" label="Action" width="90">
                     <template #default="scope">
-                        <el-button @click="changeStatus(scope.row.id, 'ignored', scope.$index)"
+                        <el-button @click="changeStatus(scope.row.id, 'ignored')"
                                    v-if="scope.row.status == 'new'" size="small" type="danger" plain>ignore
                         </el-button>
-                        <el-button @click="changeStatus(scope.row.id, 'new', scope.$index)" v-else size="small"
+                        <el-button @click="changeStatus(scope.row.id, 'new')" v-else size="small"
                                    type="success" plain>re-watch
                         </el-button>
                     </template>
@@ -97,12 +101,9 @@ export default {
                 per_page: 20,
                 total: 0
             },
-            filter: {
-                context: ''
-            },
+            context: '',
             show_ignores: 'no',
-            statuses: this.appVars.log_filters.statuses,
-            components: this.appVars.log_filters.components,
+            components: this.appVars.components,
             loading: false,
             sortBy: 'updated_at',
             sortType: 'descending',
@@ -119,7 +120,7 @@ export default {
             this.$post('logs/truncate')
                 .then(response => {
                     this.$notify.success(response.message);
-                    this.fetchLogs();
+                    this.fetchFirstPage();
                 })
                 .catch((errors) => {
                     this.$handleError(errors);
@@ -134,9 +135,9 @@ export default {
             }
             this.sortBy = prop.prop;
             this.sortType = prop.order;
-            this.fetchLogs();
+            this.fetchFirstPage();
         },
-        changeStatus(rowId, newStatus, index = false) {
+        changeStatus(rowId, newStatus) {
             this.$put(`logs/${rowId}`, {
                 status: newStatus
             })
@@ -149,12 +150,16 @@ export default {
                 });
 
         },
+        fetchFirstPage() {
+            this.paginate.page = 1;
+            this.fetchLogs();
+        },
         fetchLogs() {
             this.loading = true;
             this.$get('logs', {
                 per_page: this.paginate.per_page,
                 page: this.paginate.page,
-                filters: this.filter,
+                context: this.context || '',
                 sortBy: this.sortBy,
                 sortType: (this.sortType == 'descending') ? 'DESC' : 'ASC',
                 show_ignores: this.show_ignores

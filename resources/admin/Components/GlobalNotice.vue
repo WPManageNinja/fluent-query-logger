@@ -15,6 +15,18 @@
             </div>
         </div>
     </div>
+    <div v-else-if="!appVars.has_db_class" style="margin-bottom: 20px;" class="dashboard box_wrapper">
+        <div class="box dashboard_box">
+            <div class="box_header text-align-center"
+                 style="padding: 20px 10px; background-color:#fff8b7; font-size: 14px;">
+                <p>
+                    No query can be logged, because the db.php file of Query Monitor is not active in your wp-content
+                    folder. Another plugin may use its own db.php.
+                    <a href="https://querymonitor.com/help/db-php-symlink/" target="_blank" rel="noopener">How to fix this</a>
+                </p>
+            </div>
+        </div>
+    </div>
     <div v-else-if="!appVars.is_active && $route.name == 'logs'" style="margin-bottom: 20px;" class="dashboard box_wrapper">
         <div class="box dashboard_box">
             <div class="box_header text-align-center"
@@ -45,8 +57,8 @@ export default {
             this.installing = true;
             this.$post('logs/install-dependencies')
                 .then(response => {
-                    this.appVars.qm_installed = true;
-                    this.$router.push('settings');
+                    // Query Monitor starts to record queries with the next page load.
+                    window.location.reload();
                 })
                 .catch(errors => {
                     this.$handleError(errors);

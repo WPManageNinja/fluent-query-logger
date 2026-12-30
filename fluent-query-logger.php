@@ -3,7 +3,9 @@
 /*
 Plugin Name: Fluent Query Logger
 Description: Query Logger Add-On for Query Monitor Plugin
-Version: 1.0
+Version: 1.1.0
+Requires at least: 5.3
+Requires PHP: 7.4
 Author: techjewel
 Author URI: https://jewel.im
 Plugin URI: https://github.com/WPManageNinja/fluent-query-logger
@@ -12,8 +14,46 @@ Text Domain: fluent-query-logger
 Domain Path: /language
 */
 
-require __DIR__.'/vendor/autoload.php';
+define('FLUENT_QUERY_LOGGER_VERSION', '1.1.0');
+define('FLUENT_QUERY_LOGGER_FILE', __FILE__);
 
-call_user_func(function($bootstrap) {
-    $bootstrap(__FILE__);
-}, require(__DIR__.'/boot/app.php'));
+// This file runs on every request, so it only adds hooks. A class file loads when its hook fires.
+spl_autoload_register(function ($class) {
+    $prefix = 'FluentQueryLogger\\App\\';
+    if (strpos($class, $prefix) === 0) {
+        $file = __DIR__ . '/app/' . substr($class, strlen($prefix)) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
+
+register_activation_hook(__FILE__, function () {
+    \FluentQueryLogger\App\Installer::install();
+});
+
+register_deactivation_hook(__FILE__, function () {
+    \FluentQueryLogger\App\Installer::emptyTable();
+});
+
+add_action('admin_menu', function () {
+    \FluentQueryLogger\App\Admin::addMenu();
+});
+
+add_action('rest_api_init', function () {
+    \FluentQueryLogger\App\Rest::registerRoutes();
+});
+
+// After Query Monitor, which sends its own output on this hook at priority 9 and earlier.
+add_action('shutdown', function () {
+    // Set only by Query Monitor's db.php. Without it no query has a backtrace, so there is nothing to log.
+    if (class_exists('QM_DB', false)) {
+        \FluentQueryLogger\App\Logger::logRequest();
+    }
+}, 100);
+
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($actions) {
+    return array_merge([
+        'settings' => '<a href="' . esc_url(\FluentQueryLogger\App\Admin::url()) . '">' . esc_html__('View DB Logs', 'fluent-query-logger') . '</a>'
+    ], $actions);
+});

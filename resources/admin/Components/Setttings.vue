@@ -10,7 +10,7 @@
                         <el-checkbox true-label="yes" v-model="settings.active" false-label="no">Enable Database Query Logging</el-checkbox>
                     </el-form-item>
                     <el-form-item v-if="settings.active == 'yes'">
-                        <h3>Please which plugins (or core) you want to track for database query logging</h3>
+                        <h3>Please select which plugins (or core) you want to track for database query logging</h3>
                         <el-checkbox-group v-model="settings.modules">
                             <el-checkbox label="core"><b>WordPress Core DB Queries</b></el-checkbox>
                             <el-checkbox v-for="plugin in plugins" :label="plugin" :key="plugin" />
@@ -36,7 +36,6 @@ export default {
             settings: false,
             plugins: [],
             loading: false,
-            activated: false,
             saving: false
         }
     },
@@ -45,7 +44,6 @@ export default {
             this.loading = true;
             this.$get('logs/settings')
                 .then(response => {
-                    this.activated = response.activated;
                     this.settings = response.settings;
                     this.plugins = response.plugins;
                 })
@@ -57,14 +55,15 @@ export default {
                 });
         },
         saveSettings() {
-            this.saving = false;
+            this.saving = true;
             this.$post('logs/settings', {
-                settings: this.settings
+                active: this.settings.active,
+                modules: this.settings.modules
             })
                 .then(response => {
                    this.$notify.success(response.message);
                    this.settings = response.settings;
-                   this.appVars.is_active = true;
+                   this.appVars.is_active = response.is_active;
                 })
                 .catch((errors) => {
                     this.$handleError(errors)
