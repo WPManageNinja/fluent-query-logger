@@ -44,7 +44,11 @@
                     </template>
                 </el-table-column>
                 <el-table-column label="Caller" width="180">
-                    <template #default="{row}"><span class="fql_caller">{{ row.caller }}</span></template>
+                    <template #default="{row}">
+                        <span class="fql_caller" :title="row.caller">
+                            <template v-for="(part, index) in callerParts(row.caller)" :key="index"><wbr v-if="index">{{ part.name }}<span class="fql_nowrap">{{ part.arrow }}</span></template>
+                        </span>
+                    </template>
                 </el-table-column>
                 <el-table-column label="Component" prop="context" width="135" sortable="custom" :sort-orders="sortOrders"/>
                 <el-table-column label="Time" prop="ltime" width="105" sortable="custom" :sort-orders="sortOrders">
@@ -168,6 +172,14 @@ export default {
         },
         isSlow(row) {
             return row.ltime >= this.appVars.db_expensive;
+        },
+        // Without the namespaces, or a framework caller fills seven lines. The full name is in the title and the backtrace.
+        // In parts, so a line breaks after "->" and not in the middle of it.
+        callerParts(caller) {
+            return (caller || '').replace(/\w+\\/g, '').split(/(?<=->|::)/).map(part => {
+                const [, name, arrow] = part.match(/^(.*?)(->|::)?$/);
+                return {name, arrow};
+            });
         },
         formatTime(seconds) {
             return seconds >= 1 ? seconds.toFixed(2) + ' s' : (seconds * 1000).toFixed(2) + ' ms';

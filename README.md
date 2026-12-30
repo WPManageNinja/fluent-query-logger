@@ -4,7 +4,7 @@ For Development or debugging WordPress Plugin's Database queries you can use thi
 This plugin will save all the selected database queries with useful information like backtrace, execution time, SQL statement etc.
 Using this plugin you can optimize your SQL queries.
 
-It needs PHP 7.4 and Query Monitor 3.14 or later, with Query Monitor's `db.php` active in `wp-content`.
+It needs WordPress 6.8, PHP 7.4 and Query Monitor 3.14 or later, with Query Monitor's `db.php` active in `wp-content`.
 It logs the requests of people who may see Query Monitor. Other visitors are not logged.
 
 ### Development & Contribution

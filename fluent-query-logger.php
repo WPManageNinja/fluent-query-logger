@@ -2,9 +2,9 @@
 
 /*
 Plugin Name: Fluent Query Logger
-Description: Query Logger Add-On for Query Monitor Plugin
+Description: Save the database queries of the plugins you select, then find the slow and the repeated ones. An add-on for Query Monitor.
 Version: 1.1.0
-Requires at least: 5.3
+Requires at least: 6.8
 Requires PHP: 7.4
 Author: techjewel
 Author URI: https://jewel.im

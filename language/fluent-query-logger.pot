@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T15:06:43+00:00\n"
+"POT-Creation-Date: 2026-12-30T15:25:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fluent-query-logger\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: fluent-query-logger.php
-msgid "Query Logger Add-On for Query Monitor Plugin"
+msgid "Save the database queries of the plugins you select, then find the slow and the repeated ones. An add-on for Query Monitor."
 msgstr ""
 
 #. Author of the plugin

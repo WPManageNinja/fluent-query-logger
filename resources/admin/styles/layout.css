@@ -218,6 +218,7 @@ body.tools_page_fluent-query-logger {
 
     .el-checkbox__label {
         overflow: hidden;
+        line-height: 1.5;
         text-overflow: ellipsis;
     }
 }
@@ -325,9 +326,17 @@ body.tools_page_fluent-query-logger {
 }
 
 .fql_caller {
+    display: -webkit-box;
+    overflow: hidden;
     font-size: 13px;
     line-height: 1.5;
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.fql_nowrap {
+    white-space: nowrap;
 }
 
 .fql_detail {
