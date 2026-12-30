@@ -1,180 +1,180 @@
 <template>
-    <div class="box_wrapper">
-        <div class="box dashboard_box">
-            <div class="box_header" style="padding: 20px 15px;font-size: 16px;">
-                Logs
-                <el-button @click="fetchLogs()" size="small">refresh</el-button>
-            </div>
-            <div class="log_filters">
-                <div class="log_filter">
-                    <el-switch @change="fetchLogs()" active-value="yes" inactive-value="no" v-model="show_ignores"/>
-                    Show Ignores
-                </div>
-                <div class="log_filter">
-                    <label class="filter_title">Component</label>
-                    <el-select @change="fetchLogs()" size="small" clearable filterable v-model="filter.context">
-                        <el-option v-for="item in components" :key="item" :value="item" :label="item"></el-option>
+    <div>
+        <div class="fql_page_head">
+            <h1>Query Logs</h1>
+        </div>
+
+        <div class="fql_card">
+            <div class="fql_toolbar">
+                <el-radio-group v-model="showIgnores" @change="fetchFirstPage()">
+                    <el-radio-button value="no">Watching</el-radio-button>
+                    <el-radio-button value="yes">Ignored</el-radio-button>
+                </el-radio-group>
+                <div class="fql_toolbar_tools">
+                    <el-select v-model="context" placeholder="All components" clearable filterable @change="fetchFirstPage()">
+                        <el-option v-for="item in appVars.components" :key="item" :value="item" :label="item"/>
                     </el-select>
+                    <el-button class="fql_refresh" title="Refresh" aria-label="Refresh" @click="fetchLogs()">
+                        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6L16.5 7.3M16.5 3.5v3.8h-3.8"/></svg>
+                    </el-button>
                 </div>
             </div>
-            <el-table @sort-change="handleSortChange"
-                      :default-sort="{ prop: sortBy, order: sortType }"
-                      v-loading="loading"
-                      :data="logs"
-                      :row-class-name="tableRowClassName"
-                      style="width: 100%"
-            >
-                <el-table-column type="expand">
-                    <template #default="props">
-                        <div style="padding: 10px 25px;">
-                            <b>Backtrace</b>
-                            <pre class="sql_pre">{{ props.row.trace }}</pre>
-                            <hr />
-                            <p>
-                                This query has been called <code>{{props.row.total_counter}}</code> times since <code>{{props.row.created_at}}</code>
-                            </p>
-                            <p>Last Reference URL: <code>{{props.row.last_url}}</code></p>
+
+            <el-table ref="table" v-loading="loading" class="fql_table" :data="logs" row-key="id"
+                      :default-sort="{prop: sortBy, order: sortType}" @sort-change="changeSort">
+                <el-table-column type="expand" width="44">
+                    <template #default="{row}">
+                        <div class="fql_detail">
+                            <h3>SQL</h3>
+                            <pre>{{ row.sql }}</pre>
+                            <h3>Backtrace</h3>
+                            <pre>{{ row.trace }}</pre>
+                            <dl>
+                                <dt>Total calls</dt>
+                                <dd>{{ row.total_counter }} since {{ formatDate(row.created_at) }}</dd>
+                                <dt>Last URL</dt>
+                                <dd>{{ row.last_url }}</dd>
+                            </dl>
                         </div>
                     </template>
                 </el-table-column>
-                <el-table-column sortable prop="updated_at" label="Date" width="190"/>
-                <el-table-column label="SQL">
-                    <template #default="scope">
-                        <pre class="sql_pre">{{ scope.row.sql }}</pre>
+                <el-table-column label="SQL" min-width="280">
+                    <template #default="{row}">
+                        <code class="fql_sql" @click="$refs.table.toggleRowExpansion(row)">{{ row.sql }}</code>
                     </template>
                 </el-table-column>
-                <el-table-column prop="caller" label="Caller" width="230">
-                    <template #default="scope">
-                        <span style="font-size:12px; line-height: 12px;">{{ scope.row.caller }}</span>
+                <el-table-column label="Caller" width="180">
+                    <template #default="{row}"><span class="fql_caller">{{ row.caller }}</span></template>
+                </el-table-column>
+                <el-table-column label="Component" prop="context" width="135" sortable="custom" :sort-orders="sortOrders"/>
+                <el-table-column label="Time" prop="ltime" width="105" sortable="custom" :sort-orders="sortOrders">
+                    <template #default="{row}">
+                        <span :class="{fql_tag: isSlow(row), is_danger: isSlow(row)}" :title="isSlow(row) ? 'Slow query' : null">{{ formatTime(row.ltime) }}</span>
                     </template>
                 </el-table-column>
-                <el-table-column sortable prop="ltime" label="Timing" width="120"/>
-                <el-table-column sortable prop="result" label="Result" width="90"/>
-                <el-table-column sortable prop="context" label="Component" width="120"/>
-                <el-table-column fixed="right" label="Action" width="90">
-                    <template #default="scope">
-                        <el-button @click="changeStatus(scope.row.id, 'ignored', scope.$index)"
-                                   v-if="scope.row.status == 'new'" size="small" type="danger" plain>ignore
-                        </el-button>
-                        <el-button @click="changeStatus(scope.row.id, 'new', scope.$index)" v-else size="small"
-                                   type="success" plain>re-watch
-                        </el-button>
+                <el-table-column label="Repeats" prop="counter" width="105" sortable="custom" :sort-orders="sortOrders"/>
+                <el-table-column label="Rows" prop="result" width="85" sortable="custom" :sort-orders="sortOrders">
+                    <template #default="{row}">
+                        <span v-if="row.result === null" class="fql_tag is_danger">Error</span>
+                        <template v-else>{{ row.result }}</template>
                     </template>
                 </el-table-column>
+                <el-table-column label="Last seen" prop="updated_at" width="180" sortable="custom" :sort-orders="sortOrders">
+                    <template #default="{row}">{{ formatDate(row.updated_at) }}</template>
+                </el-table-column>
+                <el-table-column label="Action" width="95" align="right" fixed="right">
+                    <template #default="{row}">
+                        <el-button v-if="row.status === 'ignored'" size="small" @click="changeStatus(row, 'new')">Watch</el-button>
+                        <el-button v-else size="small" @click="changeStatus(row, 'ignored')">Ignore</el-button>
+                    </template>
+                </el-table-column>
+                <template #empty>{{ emptyText }}</template>
             </el-table>
-            <el-row style="margin-top: 20px;" :gutter="30">
-                <el-col :md="12" :xs="24">
-                    <el-popconfirm @confirm="deleteAllLogs()" title="Are you sure to delete all the logs?">
-                        <template #reference>
-                            <el-button v-loading="deleting" size="small" type="danger">Delete All Logs</el-button>
-                        </template>
-                    </el-popconfirm>
-                </el-col>
-                <el-col :md="12" :xs="24">
-                    <div class="fql_pagi text-align-right" style="float: right;">
-                        <el-pagination @current-change="changePage"
-                                       :current-page="paginate.page"
-                                       :page-size="paginate.per_page"
-                                       background layout="prev, pager, next"
-                                       :total="paginate.total"
-                        />
-                    </div>
-                </el-col>
-            </el-row>
+
+            <div class="fql_pager">
+                <el-popconfirm title="Delete all logs? This cannot be undone." width="240" confirm-button-text="Delete"
+                               confirm-button-type="danger" cancel-button-text="Cancel" @confirm="deleteAllLogs()">
+                    <template #reference>
+                        <el-button size="small" :loading="deleting">Delete All Logs</el-button>
+                    </template>
+                </el-popconfirm>
+                <el-pagination v-model:current-page="page" v-model:page-size="perPage" :total="total" :page-sizes="[20, 50, 100]"
+                               layout="total, sizes, prev, pager, next" @change="fetchLogs()"/>
+            </div>
         </div>
     </div>
 </template>
 
-<script type="text/babel">
-
+<script>
 export default {
     name: 'Logs',
     data() {
         return {
             logs: [],
-            paginate: {
-                page: 1,
-                per_page: 20,
-                total: 0
-            },
-            filter: {
-                context: ''
-            },
-            show_ignores: 'no',
-            statuses: this.appVars.log_filters.statuses,
-            components: this.appVars.log_filters.components,
-            loading: false,
+            page: 1,
+            perPage: 20,
+            total: 0,
+            context: '',
+            showIgnores: 'no',
             sortBy: 'updated_at',
             sortType: 'descending',
-            deleting: false
+            sortOrders: ['descending', 'ascending'],
+            loading: false,
+            deleting: false,
+            lastRequest: 0
+        }
+    },
+    computed: {
+        emptyText() {
+            if (this.loading) {
+                return ' ';
+            }
+
+            return this.showIgnores === 'yes' ? 'You have not ignored any query' : 'No query is logged yet';
         }
     },
     methods: {
-        changePage(page) {
-            this.paginate.page = page;
+        fetchFirstPage() {
+            this.page = 1;
             this.fetchLogs();
+        },
+        fetchLogs() {
+            // Only the newest request may fill the table. An older one can be slower and arrive last.
+            const current = ++this.lastRequest;
+
+            this.loading = true;
+            this.$get('logs', {
+                page: this.page,
+                per_page: this.perPage,
+                context: this.context || '',
+                show_ignores: this.showIgnores,
+                sortBy: this.sortBy,
+                sortType: this.sortType === 'ascending' ? 'ASC' : 'DESC'
+            })
+                .then(response => {
+                    if (current === this.lastRequest) {
+                        this.logs = response.logs.data;
+                        this.total = response.logs.total;
+                    }
+                })
+                .catch(this.$handleError)
+                .finally(() => {
+                    if (current === this.lastRequest) {
+                        this.loading = false;
+                    }
+                });
+        },
+        changeSort({prop, order}) {
+            this.sortBy = prop;
+            this.sortType = order;
+            this.fetchFirstPage();
+        },
+        changeStatus(row, status) {
+            this.$put('logs/' + row.id, {status})
+                .catch(this.$handleError)
+                .finally(() => this.fetchLogs());
         },
         deleteAllLogs() {
             this.deleting = true;
             this.$post('logs/truncate')
                 .then(response => {
-                    this.$notify.success(response.message);
-                    this.fetchLogs();
+                    this.$success(response.message);
+                    this.fetchFirstPage();
                 })
-                .catch((errors) => {
-                    this.$handleError(errors);
-                })
+                .catch(this.$handleError)
                 .finally(() => {
                     this.deleting = false;
                 });
         },
-        handleSortChange(prop) {
-            if (!prop.prop) {
-                return;
-            }
-            this.sortBy = prop.prop;
-            this.sortType = prop.order;
-            this.fetchLogs();
+        isSlow(row) {
+            return row.ltime >= this.appVars.db_expensive;
         },
-        changeStatus(rowId, newStatus, index = false) {
-            this.$put(`logs/${rowId}`, {
-                status: newStatus
-            })
-                .then(response => {
-                    this.fetchLogs();
-                })
-                .catch((errors) => {
-                    this.$handleError(errors);
-                    this.fetchLogs();
-                });
-
+        formatTime(seconds) {
+            return seconds >= 1 ? seconds.toFixed(2) + ' s' : (seconds * 1000).toFixed(2) + ' ms';
         },
-        fetchLogs() {
-            this.loading = true;
-            this.$get('logs', {
-                per_page: this.paginate.per_page,
-                page: this.paginate.page,
-                filters: this.filter,
-                sortBy: this.sortBy,
-                sortType: (this.sortType == 'descending') ? 'DESC' : 'ASC',
-                show_ignores: this.show_ignores
-            })
-                .then(response => {
-                    this.logs = response.logs.data;
-                    this.paginate.total = response.logs.total;
-                })
-                .catch((errors) => {
-                    this.$handleError(errors);
-                })
-                .finally(() => {
-                    this.loading = false;
-                });
-        },
-        tableRowClassName({row, rowIndex}) {
-            if(row.ltime >= this.appVars.db_expensive) {
-                return 'row_expensive';
-            }
-            return '';
+        // The server sends the time of the site. It is read and printed without a time zone, so it does not shift.
+        formatDate(value) {
+            return value ? new Date(value.replace(' ', 'T')).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : '';
         }
     },
     mounted() {
