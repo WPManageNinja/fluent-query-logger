@@ -1,9 +1,5 @@
 # Roadmap
 
-## Before the 1.1.0 release
-
-- Merge, publish to WordPress.org, then close issues #3 and #4 and PRs #2 and #6.
-
 ## Open decisions
 
 - **Log other visitors, REST and cron too?** Now only requests of people who may see Query Monitor are logged. Slow queries of normal visitors stay hidden, but logging them costs time on each page view.
